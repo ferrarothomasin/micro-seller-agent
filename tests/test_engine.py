@@ -48,6 +48,29 @@ class TestEngine(unittest.TestCase):
         r = handle_message(self.store, "b2", "照片预设包 15 可以吗")
         self.assertIn("成交", r.text)
 
+    def test_quantity_question_is_not_an_offer(self):
+        # "2个" is a quantity, not a 2-yuan offer; asking the price
+        # must not start a negotiation round.
+        r = handle_message(self.store, "b1", "2个图标包多少钱")
+        self.assertEqual(r.action, "reply")
+        self.assertIn("9", r.text)
+        self.assertNotIn("不议价", r.text)
+        self.assertNotIn("成交", r.text)
+        self.assertEqual(self.store.get("b1").rounds, 0)
+
+    def test_price_question_does_not_start_negotiation(self):
+        r = handle_message(self.store, "b1", "计划模板多少钱")
+        self.assertEqual(r.action, "reply")
+        self.assertIn("12", r.text)
+        self.assertNotIn("最低", r.text)
+        self.assertEqual(self.store.get("b1").rounds, 0)
+
+    def test_bare_number_offer_after_quantity_still_accepted(self):
+        # Quantity is skipped, the later bare number is the offer.
+        r = handle_message(self.store, "b2", "买2份照片预设包，15可以吗")
+        self.assertIn("成交", r.text)
+        self.assertIn("15", r.text)
+
     def test_never_below_floor(self):
         for offer in ("1块", "5块", "8块", "8.99块"):
             store = Store()
