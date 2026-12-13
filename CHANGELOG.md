@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Regression tests for quantity/price questions and for bare-number
   offers after a quantity (16 tests total).
 - GitHub Actions CI (`.github/workflows/tests.yml`) running the test
-  suite on Python 3.9 and 3.12 for every push and pull request.
+  suite on Python 3.11 and 3.13 for every push and pull request.
 - `CHANGELOG.md` and `CONTRIBUTING.md`.
 
 ## [0.1.0] - 2026-12-13

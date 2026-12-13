@@ -109,7 +109,7 @@ This is an early-stage, single-maintainer project. Honest limitations:
 
 ## Development
 
-The test suite runs in CI on Python 3.9 and 3.12 for every push and
+The test suite runs in CI on Python 3.11 and 3.13 for every push and
 pull request (see the badge above). To contribute, see
 [CONTRIBUTING.md](CONTRIBUTING.md); notable changes are recorded in
 [CHANGELOG.md](CHANGELOG.md).
