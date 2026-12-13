@@ -8,8 +8,12 @@ from dataclasses import dataclass, field
 
 from catalog import BY_ID, MAX_NEGOTIATION_ROUNDS, PRODUCTS, find_product
 
-_PRICE_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:块钱|块|元|rmb|RMB)?")
-_BARGAIN_HINTS = ("卖不卖", "便宜", "优惠", "少点", "能少", "打折", "价")
+_CURRENCY_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:块钱|块|元|rmb|RMB)")
+_BARE_NUMBER_RE = re.compile(r"\d+(?:\.\d+)?")
+# A bare number followed by one of these is a quantity ("2个", "3份"),
+# not a price offer.
+_QUANTITY_UNITS = "个份件页张套次天本只双对分秒年月日"
+_BARGAIN_HINTS = ("卖不卖", "便宜", "优惠", "少点", "能少", "打折", "降价")
 _DOWNLOAD_HINTS = ("下载", "怎么拿", "怎么发", "发货", "交付", "链接")
 _PAY_HINTS = ("已付款", "付款了", "付了", "拍了", "下单了")
 
@@ -67,6 +71,29 @@ def _escalate(conv: Conversation, product, reason: str) -> Reply:
                  action="escalate", seller_summary=summary)
 
 
+def _extract_offer(text: str):
+    """Extract a price offer from a buyer message, or return None.
+
+    A number counts as an offer when it carries a currency unit
+    ("8块", "15元"), uses the "X块Y" shorthand ("7块5" -> 7.5), or is
+    a bare number that is not a quantity ("照片预设包 15 可以吗").
+    Bare numbers followed by a quantity unit ("2个图标包多少钱")
+    are quantities, not offers.
+    """
+    m = re.search(r"(\d+)\s*块\s*(\d)(?!\d)", text)  # "7块5" -> 7.5
+    if m:
+        return float(f"{m.group(1)}.{m.group(2)}")
+    m = _CURRENCY_RE.search(text)
+    if m:
+        return float(m.group(1))
+    for m in _BARE_NUMBER_RE.finditer(text):
+        rest = text[m.end():].lstrip()
+        if rest and rest[0] in _QUANTITY_UNITS:
+            continue  # quantity, e.g. "2个" / "3份" — keep scanning
+        return float(m.group(0))
+    return None
+
+
 def handle_message(store: Store, buyer_id: str, text: str) -> Reply:
     conv = store.get(buyer_id)
     conv.log.append(("买家", text))
@@ -94,12 +121,7 @@ def handle_message(store: Store, buyer_id: str, text: str) -> Reply:
     if not product:
         return Reply(_catalog_text())
 
-    m = re.search(r"(\d+)\s*块\s*(\d)", text)  # "2块5" -> 2.5
-    if m:
-        offer = float(f"{m.group(1)}.{m.group(2)}")
-    else:
-        m = _PRICE_RE.search(text)
-        offer = float(m.group(1)) if m else None
+    offer = _extract_offer(text)
     wants_bargain = offer is not None or any(h in text for h in _BARGAIN_HINTS)
 
     if wants_bargain and not conv.escalated:

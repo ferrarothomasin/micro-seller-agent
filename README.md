@@ -1,5 +1,7 @@
 # Micro-Seller Message Agent
 
+[![tests](https://github.com/ferrarothomasin/micro-seller-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/ferrarothomasin/micro-seller-agent/actions/workflows/tests.yml)
+
 A small, dependency-free Python agent that helps micro-sellers answer buyer
 messages over iMessage / RCS / SMS (via the [Linq](https://docs.linqapp.com)
 Partner API): it replies to common questions, negotiates within a floor
@@ -104,6 +106,13 @@ This is an early-stage, single-maintainer project. Honest limitations:
   Chinese; expect misses on unusual phrasing.
 - **Single seller, single catalog.** No multi-tenancy, no admin UI;
   configuration is code (`catalog.py`) plus environment variables.
+
+## Development
+
+The test suite runs in CI on Python 3.9 and 3.12 for every push and
+pull request (see the badge above). To contribute, see
+[CONTRIBUTING.md](CONTRIBUTING.md); notable changes are recorded in
+[CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
